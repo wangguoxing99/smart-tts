@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 智能听书配置控制台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6 font-sans">
+    <div class="max-w-3xl mx-auto bg-white p-8 rounded-xl shadow-md">
+        <h1 class="text-2xl font-bold text-gray-800 mb-6">🎙️ AI 智能多引擎听书配置台</h1>
+
+        <div class="space-y-6">
+            <div class="bg-blue-50 p-5 rounded-lg border border-blue-100">
+                <h2 class="text-lg font-semibold text-blue-800 mb-3">1. 大模型配置 (用于角色分配)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="text" id="llmUrl" placeholder="API Base URL" class="w-full p-2 border rounded">
+                    <input type="text" id="llmModel" placeholder="模型名称" class="w-full p-2 border rounded">
+                </div>
+                <input type="password" id="llmKey" placeholder="API Key (sk-...)" class="w-full p-2 mt-4 border rounded">
+            </div>
+
+            <div class="bg-green-50 p-5 rounded-lg border border-green-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold text-green-800">2. 发音引擎选择</h2>
+                    <select id="ttsEngine" class="p-2 border rounded bg-white font-bold text-green-700" onchange="toggleEngineConfig()">
+                        <option value="volcengine">🌋 火山引擎 / 字节跳动 (剪映同款配音，极力推荐)</option>
+                        <option value="azure">👑 微软 Azure 官方</option>
+                        <option value="openai">🤖 在线 API TTS (OpenAI 格式)</option>
+                        <option value="edge">⚠️ 野生 Edge TTS</option>
+                    </select>
+                </div>
+
+                <div id="volcenginePanel" class="space-y-3 pt-3 border-t border-green-200">
+                    <p class="text-xs text-gray-500 mb-2">前往火山引擎控制台 -> 语音技术 -> 应用管理 中获取 AppID 和 Access Token。</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" id="volcAppid" placeholder="AppID (如 80214...)" class="w-full p-2 border rounded">
+                        <input type="password" id="volcToken" placeholder="Access Token" class="w-full p-2 border rounded">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 mt-2">
+                        <div><label class="text-sm">旁白 (推荐 BV700_streaming):</label><input type="text" id="volcVoiceNarrator" class="w-full p-2 border rounded"></div>
+                        <div><label class="text-sm">男声 (推荐 BV051_streaming):</label><input type="text" id="volcVoiceMale" class="w-full p-2 border rounded"></div>
+                        <div><label class="text-sm">女声 (推荐 BV001_streaming):</label><input type="text" id="volcVoiceFemale" class="w-full p-2 border rounded"></div>
+                    </div>
+                </div>
+
+                <div id="azurePanel" class="space-y-3 pt-3 border-t border-green-200 hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4"><input type="password" id="azureKey" placeholder="Azure 密钥" class="w-full p-2 border rounded"><input type="text" id="azureRegion" placeholder="区域" class="w-full p-2 border rounded"></div>
+                    <div class="grid grid-cols-3 gap-2 mt-2"><div><label class="text-sm">旁白:</label><input type="text" id="azureVoiceNarrator" class="w-full p-2 border rounded"></div><div><label class="text-sm">男声:</label><input type="text" id="azureVoiceMale" class="w-full p-2 border rounded"></div><div><label class="text-sm">女声:</label><input type="text" id="azureVoiceFemale" class="w-full p-2 border rounded"></div></div>
+                </div>
+                <div id="openaiPanel" class="space-y-3 pt-3 border-t border-green-200 hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4"><input type="text" id="openaiTtsUrl" placeholder="TTS Base URL" class="w-full p-2 border rounded"><input type="text" id="openaiTtsModel" placeholder="模型名称" class="w-full p-2 border rounded"></div><input type="password" id="openaiTtsKey" placeholder="TTS API Key" class="w-full p-2 border rounded">
+                    <div class="grid grid-cols-3 gap-2 mt-2"><div><label class="text-sm">旁白:</label><input type="text" id="openaiVoiceNarrator" class="w-full p-2 border rounded"></div><div><label class="text-sm">男声:</label><input type="text" id="openaiVoiceMale" class="w-full p-2 border rounded"></div><div><label class="text-sm">女声:</label><input type="text" id="openaiVoiceFemale" class="w-full p-2 border rounded"></div></div>
+                </div>
+                <div id="edgePanel" class="space-y-3 pt-3 border-t border-green-200 hidden">
+                    <div class="grid grid-cols-3 gap-2"><div><label class="text-sm">旁白声音:</label><input type="text" id="voiceNarrator" class="w-full p-2 border rounded"></div><div><label class="text-sm">男声对话:</label><input type="text" id="voiceMale" class="w-full p-2 border rounded"></div><div><label class="text-sm">女声对话:</label><input type="text" id="voiceFemale" class="w-full p-2 border rounded"></div></div>
+                </div>
+            </div>
+            <button onclick="saveConfig()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition duration-200 shadow-lg">💾 保存配置并生效</button>
+        </div>
+    </div>
+
+    <script>
+        const FIELDS = ['llmUrl', 'llmKey', 'llmModel', 'ttsEngine', 
+            'volcAppid', 'volcToken', 'volcVoiceNarrator', 'volcVoiceMale', 'volcVoiceFemale',
+            'azureKey', 'azureRegion', 'azureVoiceNarrator', 'azureVoiceMale', 'azureVoiceFemale', 
+            'voiceNarrator', 'voiceMale', 'voiceFemale', 
+            'openaiTtsUrl', 'openaiTtsKey', 'openaiTtsModel', 'openaiVoiceNarrator', 'openaiVoiceMale', 'openaiVoiceFemale'];
+
+        function toggleEngineConfig() {
+            const engine = document.getElementById('ttsEngine').value;
+            ['volcengine', 'azure', 'openai', 'edge'].forEach(e => {
+                document.getElementById(e + 'Panel').classList.toggle('hidden', engine !== e);
+            });
+        }
+
+        async function loadConfig() {
+            const res = await fetch('/api/config').then(r => r.json());
+            FIELDS.forEach(id => { if (res[id]) document.getElementById(id).value = res[id]; });
+            toggleEngineConfig();
+        }
+
+        async function saveConfig() {
+            const payload = {};
+            FIELDS.forEach(id => { payload[id] = document.getElementById(id).value.trim(); });
+            await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            alert('配置保存成功！');
+        }
+
+        loadConfig();
+    </script>
+</body>
+</html>

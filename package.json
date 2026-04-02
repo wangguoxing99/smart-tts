@@ -1,0 +1,15 @@
+{
+  "name": "smart-tts",
+  "version": "1.0.0",
+  "description": "极简 AI 智能角色分配 TTS 服务器",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.0",
+    "openai": "^4.28.0",
+    "ws": "^8.16.0"
+  }
+}
